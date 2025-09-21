@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktivt Akademiskt Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 800px;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="container bg-white p-6 rounded-3xl shadow-2xl w-full">
+        <h1 class="text-3xl font-bold text-center mb-6">Akademiskt Quiz</h1>
+        <div id="question-box" class="bg-gray-50 p-6 rounded-2xl shadow-inner mb-6 transition-all duration-300">
+            <div id="question-text" class="text-lg font-semibold mb-4"></div>
+            <div id="hint-box" class="hidden text-sm italic text-gray-500 mb-4 p-2 bg-gray-100 rounded-lg"></div>
+            <div id="answers-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+        
+        <div id="feedback-box" class="hidden p-4 rounded-2xl shadow-md mb-6">
+            <p id="feedback-text" class="font-medium"></p>
+        </div>
+
+        <div id="navigation-container" class="flex justify-between items-center">
+            <button id="next-button" class="hidden bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-full shadow-lg transition-colors duration-200">
+                Nästa fråga
+            </button>
+        </div>
+
+        <div id="completion-message" class="hidden text-center">
+            <h2 class="text-2xl font-bold text-green-600 mb-2">Quizet är klart!</h2>
+            <p class="text-lg">Bra jobbat! Du har testat din förmåga att tillämpa lärandeteorier.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizData = {
+                "questions": [
+                    {
+                        "question": "En student har svårt att se hur teoretiska begrepp i en kurs är relevanta för verkliga, praktiska situationer. De kan redogöra för begreppen i prov men misslyckas med att använda dem i ett verklighetsbaserat projekt. Enligt Mezirows teori om transformationellt lärande, vilken typ av lärandeproblem upplever studenten?",
+                        "hint": "Fokusera på vad som är det djupaste problemet här: handlar det bara om en specifik handling eller om studentens hela sätt att se på saken?",
+                        "answerOptions": [
+                            {
+                                "text": "Enkelslingelärande (single-loop learning).",
+                                "rationale": "Enkelslingelärande innebär att man justerar handlingar inom ett befintligt ramverk för att uppnå ett mål, men det förklarar inte studentens oförmåga att omvärdera sitt sätt att se på kunskapens relevans.",
+                                "isCorrect": false
+                            },
+                            {
+                                "text": "Dubbelslingelärande (double-loop learning).",
+                                "rationale": "Dubbelslingelärande är själva målet – förmågan att ifrågasätta och ompröva de underliggande antagandena och ramverken, vilket är motsatsen till det problem studenten upplever.",
+                                "isCorrect": false
+                            },
+                            {
+                                "text": "Instrumentellt lärande (instrumental learning).",
+                                "rationale": "Instrumentellt lärande handlar om att lära sig att kontrollera eller manipulera sin miljö, vilket kan vara en del av problemet men inte fångar det djupare, transformativa dilemma studenten står inför.",
+                                "isCorrect": false
+                            },
+                            {
+                                "text": "Ett förutsättningsdilemma (a premise dilemma).",
+                                "rationale": "Rätt! Ett förutsättningsdilemma uppstår när studentens grundläggande antaganden om hur kunskap fungerar (i detta fall att teori är skild från praktik) utmanas av nya erfarenheter.",
+                                "isCorrect": true
+                            }
+                        ]
+                    },
+                    {
+                        "question": "En vuxen student återvänder till studier efter många års arbetslivserfarenhet. De upplever att deras praktiska erfarenheter ibland krockar med de teoretiska modellerna som presenteras i litteraturen. Enligt Jarvis' teori om lärande genom erfarenhet, hur kan denna \"krock\" tolkas?",
+                        "hint": "Tänk på hur Jarvis beskriver stegen i lärande. Vad händer när en ny erfarenhet inte passar med det du redan vet?",
+                        "answerOptions": [
+                            {
+                                "text": "Studenten upplever 'non-learning' eftersom den inte tar till sig den nya teorin.",
+                                "rationale": "Även om studenten kan ha svårt att ta till sig ny teori, handlar Jarvis 'non-learning' snarare om att medvetet avfärda en erfarenhet utan reflektion.",
+                                "isCorrect": false
+                            },
+                            {
+                                "text": "Studentens tidigare erfarenhet är irrelevant för de nya studierna.",
+                                "rationale": "Enligt Jarvis är all erfarenhet relevant, även om den leder till en 'krock'. Det är just denna dissonans som är en motor för lärande.",
+                                "isCorrect": false
+                            },
+                            {
+                                "text": "Studenten befinner sig i ett stadium av 'återkallande av erfarenhet' (experience recall) som leder till en lärandeklyfta.",
+                                "rationale": "Rätt! När tidigare erfarenheter inte matchar den nya situationen, skapar det en klyfta. Studenten kan initialt försöka 'återkalla' en gammal strategi, men 'krocken' leder till en möjlighet till transformativt lärande.",
+                                "isCorrect": true
+                            },
+                            {
+                                "text": "Studenten har nått en punkt av 'expertlärande' och behöver inte den teoretiska kunskapen.",
+                                "rationale": "Jarvis teori erkänner att erfarenhet är grundläggande, men hävdar att det är den dynamiska processen av att reflektera över erfarenheten som leder till djupt lärande, inte att man stannar vid en 'expert'-nivå.",
+                                "isCorrect": false
+                            }
+                        ]
+                    },
+                    {
+                        "question": "En student, som alltid har följt instruktioner exakt och litar på att läraren ger dem 'rätt' svar, får i uppgift att genomföra ett öppet, självständigt projekt. De känner sig handfallna och söker ständigt bekräftelse. Vilken av Kegans 'Orders of Mind' befinner sig studenten sannolikt i, och vad representerar detta stadium?",
+                        "hint": "Fundera på vad som styr studentens agerande. Är det inre principer eller yttre regler?",
+                        "answerOptions": [
+                            {
+                                "text": "Den första ordningen ('The Impulsive Mind'), där tänkandet styrs av instinktiva impulser.",
+                                "rationale": "Denna ordning representerar en mycket tidig kognitiv utveckling och är inte relevant för en universitetsstudent som är van vid att följa instruktioner.",
+                                "isCorrect": false
+                            },
+                            {
+                                "text": "Den andra ordningen ('The Imperial Mind'), där man ser världen i termer av egna behov och intressen.",
+                                "rationale": "Den andra ordningen är en utveckling från den första, men studenten i exemplet styrs mer av andras yttre förväntningar än av sina egna behov.",
+                                "isCorrect": false
+                            },
+                            {
+                                "text": "Den tredje ordningen ('The Socialized Mind'), där individens identitet definieras av yttre förväntningar och relationer.",
+                                "rationale": "Rätt! Studenten definierar sig själv och sitt lärande utifrån yttre ramar som lärarens auktoritet och 'regler', vilket är kännetecknande för den tredje ordningen.",
+                                "isCorrect": true
+                            },
+                            {
+                                "text": "Den fjärde ordningen ('The Self-Authoring Mind'), där individen skapar sin egen inre auktoritet.",
+                                "rationale": "Den fjärde ordningen är det stadium som studenten behöver nå för att kunna genomföra den självständiga uppgiften. Att vara i det stadiet är motsatsen till att känna sig handfallen.",
+                                "isCorrect": false
+                            }
+                        ]
+                    },
+                    {
+                        "question": "En lärare upptäcker att en elev inte bara har svårt att förstå ett komplext ämne kognitivt, utan också känner sig otillräcklig och saknar självförtroende. Läraren vet att studentens tidigare försök att lära sig ämnet har misslyckats, vilket har skapat en negativ känslomässig reaktion. Enligt Illeris' helhetssyn på lärande, vilka tre dimensioner av lärande måste läraren beakta för att hjälpa studenten framåt?",
+                        "hint": "Tänk på Illeris triangel. Vad är de tre grundpelarna som han menar att allt lärande vilar på?",
+                        "answerOptions": [
+                            {
+                                "text": "Kognitiv, social och intuitiv dimension.",
+                                "rationale": "Intuition är inte en av de tre centrala dimensionerna i Illeris modell, som fokuserar på en mer strukturerad uppdelning av lärandet.",
+                                "isCorrect": false
+                            },
+                            {
+                                "text": "Kognitiv, emotionell och social dimension.",
+                                "rationale": "Rätt! Illeris modell betonar att lärande sker genom en integration av kognitiva (kunskap), emotionella (känslor och motivation) och sociala (interaktion och omvärld) dimensioner. Att adressera alla tre är avgörande för djupgående lärande.",
+                                "isCorrect": true
+                            },
+                            {
+                                "text": "Emotionell, pragmatisk och kontextuell dimension.",
+                                "rationale": "Även om alla dessa är viktiga aspekter av lärande, är de inte de tre specifika dimensionerna som Illeris beskriver i sin välkända modell för lärande.",
+                                "isCorrect": false
+                            },
+                            {
+                                "text": "Individuell, interaktiv och praktisk dimension.",
+                                "rationale": "Dessa dimensioner liknar delar av andra teorier, men de motsvarar inte exakt de kognitiva, emotionella och sociala dimensionerna som Illeris identifierar som kärnan i sin modell.",
+                                "isCorrect": false
+                            }
+                        ]
+                    },
+                    {
+                        "question": "En lärare vill utforma en ny kurs med syftet att främja transformationellt lärande (Mezirow) hos sina studenter. Baserat på de nämnda teorierna (Illeris, Jarvis, Kegan), vilken av följande designprinciper skulle vara mest effektiv för att uppnå detta mål?",
+                        "hint": "Tänk på vad som är det centrala i varje teori: Mezirow (utmana antaganden), Jarvis (reflektion över erfarenhet), Illeris (helhet) och Kegan (utveckling av tänkandet).",
+                        "answerOptions": [
+                            {
+                                "text": "Fokusera på att ge studenterna tydliga fakta och regler, för att minimera risken för förvirring och misstag.",
+                                "rationale": "Detta skulle snarare främja ytligt, instrumentellt lärande och 'The Socialized Mind' (Kegan), men motverka de disorienterande dilemman som är kärnan i transformationellt lärande.",
+                                "isCorrect": false
+                            },
+                            {
+                                "text": "Designa uppgifter som har ett enda 'rätt' svar för att ge tydlig bekräftelse på studentens kunskap.",
+                                "rationale": "Detta främjar inte den kritiska reflektion som krävs för transformationellt lärande. Tvärtom riskerar det att förstärka befintliga tankemönster snarare än att utmana dem.",
+                                "isCorrect": false
+                            },
+                            {
+                                "text": "Använd fallstudier och projekt som kräver att studenterna reflekterar över egna erfarenheter och värderingar, med utrymme för att ifrågasätta sina befintliga tankesätt.",
+                                "rationale": "Rätt! Denna metod integrerar Jarvis' erfarenhetsbaserade lärande, Illeris' holistiska syn (genom att inkludera emotioner och social interaktion) och skapar en möjlighet för 'perspective transformation' (Mezirow) genom att utmana studenternas antaganden, vilket är en förutsättning för att röra sig mot 'The Self-Authoring Mind' (Kegan).",
+                                "isCorrect": true
+                            },
+                            {
+                                "text": "Utforma kursen med enbart teoretiska föreläsningar för att säkerställa att studenterna förstår teorierna i sin renaste form.",
+                                "rationale": "Enbart teoretiska föreläsningar är i princip motsatsen till en metod som främjar transformationellt lärande, som kräver att man kopplar teori till praktik och reflektion.",
+                                "isCorrect": false
+                            }
+                        ]
+                    }
+                ]
+            };
+
+            let currentQuestionIndex = 0;
+            const questionText = document.getElementById('question-text');
+            const hintBox = document.getElementById('hint-box');
+            const answersContainer = document.getElementById('answers-container');
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackText = document.getElementById('feedback-text');
+            const nextButton = document.getElementById('next-button');
+            const completionMessage = document.getElementById('completion-message');
+
+            function loadQuestion() {
+                const currentQuestion = quizData.questions[currentQuestionIndex];
+                questionText.innerHTML = `<span class="font-bold">Fråga ${currentQuestionIndex + 1}/${quizData.questions.length}:</span> ${currentQuestion.question}`;
+                hintBox.textContent = currentQuestion.hint;
+                hintBox.classList.remove('hidden');
+                answersContainer.innerHTML = '';
+                feedbackBox.classList.add('hidden');
+                nextButton.classList.add('hidden');
+
+                currentQuestion.answerOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option.text;
+                    button.classList.add(
+                        'bg-white', 'text-left', 'p-4', 'rounded-xl', 'shadow-md',
+                        'hover:bg-blue-100', 'transition-all', 'duration-200', 'font-medium',
+                        'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-500', 'focus:ring-offset-2'
+                    );
+                    button.addEventListener('click', () => handleAnswerClick(button, option));
+                    answersContainer.appendChild(button);
+                });
+            }
+
+            function handleAnswerClick(clickedButton, selectedOption) {
+                // Disable all answer buttons after a choice is made
+                Array.from(answersContainer.children).forEach(button => {
+                    button.disabled = true;
+                    button.classList.add('cursor-not-allowed', 'opacity-75');
+                });
+
+                // Display feedback
+                feedbackBox.classList.remove('hidden');
+                feedbackText.textContent = selectedOption.rationale;
+                if (selectedOption.isCorrect) {
+                    feedbackBox.classList.remove('bg-red-100', 'text-red-700');
+                    feedbackBox.classList.add('bg-green-100', 'text-green-700');
+                    clickedButton.classList.remove('bg-white', 'hover:bg-blue-100');
+                    clickedButton.classList.add('bg-green-200');
+                } else {
+                    feedbackBox.classList.remove('bg-green-100', 'text-green-700');
+                    feedbackBox.classList.add('bg-red-100', 'text-red-700');
+                    clickedButton.classList.remove('bg-white', 'hover:bg-blue-100');
+                    clickedButton.classList.add('bg-red-200');
+                    
+                    // Highlight the correct answer
+                    const correctOption = quizData.questions[currentQuestionIndex].answerOptions.find(opt => opt.isCorrect);
+                    Array.from(answersContainer.children).find(btn => btn.textContent === correctOption.text).classList.add('border-2', 'border-green-500', 'bg-green-200');
+                }
+
+                // Show the "Next" button
+                nextButton.classList.remove('hidden');
+            }
+
+            nextButton.addEventListener('click', () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.questions.length) {
+                    loadQuestion();
+                } else {
+                    // Quiz is complete
+                    document.getElementById('question-box').classList.add('hidden');
+                    feedbackBox.classList.add('hidden');
+                    nextButton.classList.add('hidden');
+                    completionMessage.classList.remove('hidden');
+                }
+            });
+
+            // Initial load
+            loadQuestion();
+        });
+    </script>
+
+</body>
+</html>
